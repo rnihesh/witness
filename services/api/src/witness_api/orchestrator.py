@@ -219,8 +219,10 @@ async def start(fctx: ForgeContext, message: dict[str, Any]) -> Task:
     except JiraError:
         return await new_task(context_id, fctx, invocation, {}, a2a.REJECTED,
                               f"I can't open {wanted}. Check the key and your access to it.")  # fmt: skip
-    key = found["key"]
-    item = {"id": found["id"], "key": key, "fields": {}}
+    key, issue_id = str(found.get("key", "")), str(found.get("id", ""))
+    if not (adf.ISSUE_REF.fullmatch(key) and issue_id.isdigit() and "project" in (found.get("fields") or {})):
+        return await new_task(context_id, fctx, invocation, {}, a2a.REJECTED, f"I can't open {wanted}.")
+    item = {"id": issue_id, "key": key, "fields": {}}
 
     limit = await over_limits(fctx.installation_id)
     if limit:

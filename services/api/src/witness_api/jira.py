@@ -2,9 +2,20 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
+from urllib.parse import quote
 
 import httpx
+
+ISSUE_REF = re.compile(r"[A-Z][A-Z0-9_]+-\d+|\d+")
+
+
+def _ref(issue: str) -> str:
+    """An issue key or numeric id, as one path segment. Anything else never reaches Jira."""
+    if not ISSUE_REF.fullmatch(issue or ""):
+        raise JiraError(400, "not an issue key")
+    return quote(issue, safe="")
 
 
 class JiraError(RuntimeError):
@@ -26,17 +37,18 @@ class Jira:
         return r.json() if r.content else None
 
     async def issue(self, issue_id: str) -> dict[str, Any]:
-        return await self._req("GET", f"/issue/{issue_id}", params={"fields": "summary,description,comment,project"})
+        fields = "summary,description,comment,project"
+        return await self._req("GET", f"/issue/{_ref(issue_id)}", params={"fields": fields})
 
     async def is_admin(self) -> bool:
         r = await self._req("GET", "/mypermissions", params={"permissions": "ADMINISTER"})
         return bool(r["permissions"]["ADMINISTER"]["havePermission"])
 
     async def comment(self, issue_id: str, adf: dict[str, Any]) -> None:
-        await self._req("POST", f"/issue/{issue_id}/comment", json={"body": adf})
+        await self._req("POST", f"/issue/{_ref(issue_id)}/comment", json={"body": adf})
 
     async def remote_link(self, issue_id: str, url: str, title: str) -> None:
-        await self._req("POST", f"/issue/{issue_id}/remotelink", json={"object": {"url": url, "title": title}})
+        await self._req("POST", f"/issue/{_ref(issue_id)}/remotelink", json={"object": {"url": url, "title": title}})
 
 
 def adf_to_text(node: Any) -> str:
