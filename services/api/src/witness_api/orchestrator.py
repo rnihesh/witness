@@ -25,6 +25,7 @@ from witness_api.settings import settings
 from witness_core import job as J
 from witness_runner import run_job
 
+INVOCATION_KEYS = {"invocationType", "invocationContext", "issue", "workItem"}
 ISSUE_KEY = re.compile(r"\b([A-Z][A-Z0-9_]+-\d+)\b")
 _slots = asyncio.Semaphore(settings.max_concurrent_jobs)
 _running: dict[str, asyncio.Task] = {}
@@ -52,10 +53,12 @@ def parse_invocation(message: dict[str, Any]) -> tuple[str, dict[str, Any], str]
     """(invocation type, work item dict, user text) from an A2A user message."""
     text, data = "", {}
     for p in message.get("parts", []):
-        if "text" in p:
+        if p.get("text"):
             text += p["text"] + "\n"
-        if isinstance(p.get("data"), dict):
-            data = p["data"]
+        d = p.get("data")
+        # Rovo sends several data parts (the invocation, then browsing context); keep the one about the work item.
+        if isinstance(d, dict) and (INVOCATION_KEYS & d.keys() or not data):
+            data = d
     inv = data.get("invocationContext", data)
     item = inv.get("workItem") or inv.get("issue") or {}
     return inv.get("invocationType") or "CHAT", item, text.strip()

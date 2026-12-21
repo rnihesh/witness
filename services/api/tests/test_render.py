@@ -25,3 +25,17 @@ def test_pr_title_reads_as_a_sentence():
 
 def test_pr_title_keeps_acronyms():
     assert pr_title(issue("API returns 500"), False) == "Reproduce KAN-1: API returns 500"
+
+
+def test_rovo_assignment_message_is_parsed():
+    from witness_api.orchestrator import parse_invocation
+
+    msg = {"parts": [
+        {"text": "You have been assigned to a work item."},
+        {"data": {"invocationType": "ISSUE_MANUAL_TRIGGER",
+                  "issue": {"id": "66400", "fields": {"key": "SHOP-1", "summary": "x"}}}},
+        {"data": {"browsingContext": {"url": "https://x.atlassian.net/browse/SHOP-1", "product": "jira"}}},
+    ]}  # fmt: skip
+    inv, item, text = parse_invocation(msg)
+    assert inv == "ISSUE_MANUAL_TRIGGER"
+    assert item["fields"]["key"] == "SHOP-1"
