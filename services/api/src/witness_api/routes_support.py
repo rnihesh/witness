@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import ipaddress
 import time
-from collections import defaultdict, deque
+from collections import deque
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -12,8 +13,12 @@ from witness_api.db import Session, SupportMessage
 
 router = APIRouter()
 
-PER_HOUR = 5
-_recent: dict[str, deque[float]] = defaultdict(deque)
+PER_HOUR = 5  # per address (IPv6 grouped by /64)
+ALL_PER_HOUR = 60  # across everyone, so a botnet can't fill the table
+TRUSTED_PROXIES = {"127.0.0.1", "::1"}  # nginx reaches us over the ssh tunnel on loopback
+
+_recent: dict[str, deque[float]] = {}
+_all: deque[float] = deque()
 
 
 class SupportIn(BaseModel):
@@ -21,21 +26,39 @@ class SupportIn(BaseModel):
     reply_to: str | None = Field(default=None, max_length=200)
 
 
-def _allow(ip: str) -> bool:
-    now, q = time.monotonic(), _recent[ip]
+def client_key(request: Request) -> str:
+    peer = request.client.host if request.client else "unknown"
+    ip = request.headers.get("x-real-ip", peer) if peer in TRUSTED_PROXIES else peer
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    return str(ipaddress.ip_network(f"{addr}/64", strict=False)) if addr.version == 6 else str(addr)
+
+
+def _trim(q: deque[float], now: float) -> None:
     while q and now - q[0] > 3600:
         q.popleft()
-    if len(q) >= PER_HOUR:
+
+
+def _allow(key: str) -> bool:
+    now = time.monotonic()
+    _trim(_all, now)
+    for k in [k for k, q in _recent.items() if not q or now - q[-1] > 3600]:
+        del _recent[k]
+    q = _recent.setdefault(key, deque())
+    _trim(q, now)
+    if len(q) >= PER_HOUR or len(_all) >= ALL_PER_HOUR:
         return False
     q.append(now)
+    _all.append(now)
     return True
 
 
 @router.post("/api/support", status_code=204)
 async def support(body: SupportIn, request: Request) -> Response:
-    ip = request.headers.get("x-real-ip") or (request.client.host if request.client else "unknown")
-    if not _allow(ip):
-        raise HTTPException(429, "Too many messages from this address. Try again in an hour.")
+    if not _allow(client_key(request)):
+        raise HTTPException(429, "Too many messages right now. Try again in an hour.")
     async with Session() as s:
         s.add(SupportMessage(message=body.message.strip(), reply_to=(body.reply_to or "").strip() or None))
         await s.commit()
