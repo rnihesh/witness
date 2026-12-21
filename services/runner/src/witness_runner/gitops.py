@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import os
+import socket
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 class GitError(RuntimeError):
@@ -32,12 +35,31 @@ async def git(repo: Path | None, *args: str, env: dict[str, str] | None = None, 
     return out.decode(errors="replace")
 
 
+async def _pinned(url: str) -> str:
+    """The "host:port:address" pin for curl, after checking the host resolves only to public addresses."""
+    parts = urlsplit(url)
+    host, port = parts.hostname or "", parts.port or (443 if parts.scheme == "https" else 80)
+    infos = await asyncio.get_running_loop().getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
+    addrs = [i[4][0] for i in infos]
+    if not addrs or not all(ipaddress.ip_address(a.split("%")[0]).is_global for a in addrs):
+        raise GitError(f"{host} is not a public address")
+    a = sorted(addrs, key=lambda x: ":" in x)[0]  # IPv4 first: not every host has an IPv6 route
+    return f"{host}:{port}:{'[' + a + ']' if ':' in a else a}"
+
+
 async def clone(url: str, dest: Path, ref: str, auth_header: str | None = None) -> str:
     """Full-history clone (bisect needs history). auth_header (e.g. "Authorization: Basic ...") is passed for
     this command only and never written to .git/config."""
-    env = {}
+    config: list[tuple[str, str]] = []
     if auth_header:
-        env = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http.extraHeader", "GIT_CONFIG_VALUE_0": auth_header}
+        config.append(("http.extraHeader", auth_header))
+    if url.startswith(("https://", "http://")):
+        # Connect only to the public address checked here: no redirects, and no second DNS lookup by git that
+        # could answer with a private address.
+        config += [("http.followRedirects", "false"), ("http.curloptResolve", await _pinned(url))]
+    env = {"GIT_CONFIG_COUNT": str(len(config))}
+    for i, (k, v) in enumerate(config):
+        env |= {f"GIT_CONFIG_KEY_{i}": k, f"GIT_CONFIG_VALUE_{i}": v}
     await git(None, "clone", "--no-tags", url, str(dest), env=env, timeout=900)
     await git(dest, "checkout", "--force", ref)
     return (await git(dest, "rev-parse", "HEAD")).strip()
