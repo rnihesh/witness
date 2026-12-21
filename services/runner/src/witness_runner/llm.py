@@ -78,13 +78,17 @@ async def run_loop(
     on_text: Callable[[str], Awaitable[None]] | None = None,
 ) -> LoopResult:
     if _provider(model) == "openai":
+        turns_done = [0]
         try:
-            return await _openai_loop(model, system, user, tools, meter, max_turns, on_text)
+            return await _openai_loop(model, system, user, tools, meter, max_turns, on_text, turns_done)
         except Exception as e:
-            # OpenAI's prompt filter sometimes flags ordinary bug reports. Claude gets a second try when it's set up.
+            # OpenAI's prompt filter sometimes flags ordinary bug reports. Claude gets one fresh try, only when the
+            # very first request was blocked (no tool has run, no turns spent), and the switch is logged.
             fallback = os.environ.get("LLM_FALLBACK_MODEL", "claude-haiku-5-5")
-            if not (_is_policy_block(e) and os.environ.get("ANTHROPIC_API_KEY") and _provider(fallback) != "openai"):
+            usable = os.environ.get("ANTHROPIC_API_KEY") and _provider(fallback) != "openai"
+            if not (_is_policy_block(e) and usable and turns_done[0] == 0):
                 raise
+            print(f"llm: {model} blocked the first prompt, retrying with {fallback}")  # noqa: T201
             return await _anthropic_loop(fallback, system, user, tools, meter, max_turns, on_text)
     return await _anthropic_loop(model, system, user, tools, meter, max_turns, on_text)
 
@@ -155,7 +159,7 @@ async def _anthropic_loop(model, system, user, tools, meter, max_turns, on_text)
     return LoopResult(None, last_text, max_turns)
 
 
-async def _openai_loop(model, system, user, tools, meter, max_turns, on_text) -> LoopResult:
+async def _openai_loop(model, system, user, tools, meter, max_turns, on_text, turns_done=None) -> LoopResult:
     import openai
 
     client = openai.AsyncOpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
@@ -168,6 +172,8 @@ async def _openai_loop(model, system, user, tools, meter, max_turns, on_text) ->
     last_text = ""
     for turn in range(1, max_turns + 1):
         resp = await client.chat.completions.create(model=model, messages=messages, tools=tool_defs)
+        if turns_done is not None:
+            turns_done[0] = turn
         if resp.usage:
             meter.add(model, resp.usage.prompt_tokens, resp.usage.completion_tokens)
         msg = resp.choices[0].message
