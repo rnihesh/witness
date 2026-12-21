@@ -24,6 +24,10 @@ How to work:
 - Explore first: find the project's language, test framework and the code the issue is about.
 - Install what the tests need with the run tool (pip/uv, npm/pnpm, mvn). uv is installed and can create a
   virtualenv for any Python version (uv venv -p 3.12). Prefer the project's own test setup.
+- Match the Python version to the project's age. Check python_requires, setup.py classifiers, tox.ini or CI
+  config, and the commit date (git log -1 --format=%cd). Code from before 2023 usually needs 3.8 or 3.9
+  (uv venv -p 3.9), and may need older pins (numpy<1.24, setuptools<60) when imports break. A setup problem
+  is never a reason to give up: try another Python version or pin first.
 - Write the test with write_test. It must be a NEW file in the project's usual test location, using the
   project's own framework and style. Keep it small: set up the case from the issue, call the real code, assert
   the correct behaviour. Never assert something that is always false, never mock the code under test, never

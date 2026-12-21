@@ -78,8 +78,19 @@ async def run_loop(
     on_text: Callable[[str], Awaitable[None]] | None = None,
 ) -> LoopResult:
     if _provider(model) == "openai":
-        return await _openai_loop(model, system, user, tools, meter, max_turns, on_text)
+        try:
+            return await _openai_loop(model, system, user, tools, meter, max_turns, on_text)
+        except Exception as e:
+            # OpenAI's prompt filter sometimes flags ordinary bug reports. Claude gets a second try when it's set up.
+            fallback = os.environ.get("LLM_FALLBACK_MODEL", "claude-haiku-5-5")
+            if not (_is_policy_block(e) and os.environ.get("ANTHROPIC_API_KEY") and _provider(fallback) != "openai"):
+                raise
+            return await _anthropic_loop(fallback, system, user, tools, meter, max_turns, on_text)
     return await _anthropic_loop(model, system, user, tools, meter, max_turns, on_text)
+
+
+def _is_policy_block(e: Exception) -> bool:
+    return getattr(e, "status_code", None) == 400 and "usage policy" in str(e).lower()
 
 
 async def _call_tool(tool: Tool | None, args: dict[str, Any]) -> tuple[str, bool, bool]:
