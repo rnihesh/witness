@@ -1,0 +1,11 @@
+node_modules
+apps/*/node_modules
+**/.venv
+.git
+.env
+.env.*
+tmp
+bench/results
+**/__pycache__
+.remember
+.claude

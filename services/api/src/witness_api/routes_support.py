@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import os
 import time
 from collections import deque
 
@@ -15,7 +16,12 @@ router = APIRouter()
 
 PER_HOUR = 5  # per address (IPv6 grouped by /64)
 ALL_PER_HOUR = 60  # across everyone, so a botnet can't fill the table
-TRUSTED_PROXIES = {"127.0.0.1", "::1"}  # nginx reaches us over the ssh tunnel on loopback
+# The reverse proxy in front of us: loopback by default, plus any networks in WITNESS_TRUSTED_PROXIES.
+TRUSTED_PROXIES = [
+    ipaddress.ip_network(n.strip())
+    for n in ["127.0.0.1", "::1", *os.environ.get("WITNESS_TRUSTED_PROXIES", "").split(",")]
+    if n.strip()
+]
 
 _recent: dict[str, deque[float]] = {}
 _all: deque[float] = deque()
@@ -26,9 +32,17 @@ class SupportIn(BaseModel):
     reply_to: str | None = Field(default=None, max_length=200)
 
 
+def _trusted(peer: str) -> bool:
+    try:
+        addr = ipaddress.ip_address(peer)
+    except ValueError:
+        return False
+    return any(addr in net for net in TRUSTED_PROXIES)
+
+
 def client_key(request: Request) -> str:
     peer = request.client.host if request.client else "unknown"
-    ip = request.headers.get("x-real-ip", peer) if peer in TRUSTED_PROXIES else peer
+    ip = request.headers.get("x-real-ip", peer) if _trusted(peer) else peer
     try:
         addr = ipaddress.ip_address(ip)
     except ValueError:

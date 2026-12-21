@@ -1,0 +1,53 @@
+# Witness on one small server. A shared Caddy on the "edge" network serves HTTPS and routes:
+#   /a2a /forge /bitbucket /api /healthz -> witness-api:8080, everything else -> witness-web:3000
+name: witness
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: witness
+      POSTGRES_USER: witness
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30"]
+    volumes: [db:/var/lib/postgresql]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "witness"]
+      interval: 5s
+
+  api:
+    image: witness-api:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://witness:${POSTGRES_PASSWORD}@db:5432/witness
+      WITNESS_WORK_ROOT: /opt/witness/jobs   # same path on the host, so sandbox bind mounts line up
+      WITNESS_TRUSTED_PROXIES: 172.30.0.0/24
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /opt/witness/jobs:/opt/witness/jobs
+    depends_on:
+      db: {condition: service_healthy}
+    mem_limit: 512m
+    networks:
+      default: {}
+      edge: {aliases: [witness-api]}
+
+  web:
+    image: witness-web:latest
+    restart: unless-stopped
+    environment:
+      WITNESS_API_URL: http://api:8080
+    mem_limit: 256m
+    networks:
+      default: {}
+      edge: {aliases: [witness-web]}
+
+volumes:
+  db: {}
+
+networks:
+  edge:
+    external: true
