@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# The Witness website on localhost:3100 (production build). Needs scripts/server for run pages. Stop with Ctrl+C.
+set -euo pipefail
+cd "$(dirname "$0")/../apps/web"
+export WITNESS_API_URL=http://127.0.0.1:8080
+pnpm exec next build
+out=.next/standalone/apps/web
+rm -rf "$out/.next/static" && cp -R .next/static "$out/.next/static"
+[ -d public ] && cp -R public "$out/public"
+echo "Witness website starting. Leave this tab open."
+HOSTNAME=127.0.0.1 PORT=3100 exec node "$out/server.js"

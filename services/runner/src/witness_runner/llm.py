@@ -18,6 +18,7 @@ PRICES: dict[str, tuple[float, float]] = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-opus-5-5": (4.00, 20.00),
+    "gpt-6-luna": (0.10, 0.50),
 }
 
 Handler = Callable[[dict[str, Any]], Awaitable[str]]

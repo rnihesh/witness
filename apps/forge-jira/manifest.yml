@@ -2,6 +2,13 @@ app:
   id: ari:cloud:ecosystem::app/08ea2c02-82ce-4845-abb8-6b21661cea1b
   runtime:
     name: nodejs24.x
+  rovo:
+    tag: witness
+    description: Reproduce Jira bugs as failing tests, find the commit that broke them, and open a fix
+    keywords:
+      - bug-reproduction
+      - git-bisect
+      - regression
 
 # Public address of services/api, set with: forge variables set / shell env at deploy time.
 environment:

@@ -93,6 +93,10 @@ def test_bitbucket_names(value, expected):
         ("https://github.com/pallets/flask", True),
         ("file:///etc", False),
         ("http://169.254.169.254/latest", False),
+        ("https://169.254.169.254/latest", False),
+        ("https://127.0.0.1/repo.git", False),
+        ("https://localhost/repo.git", False),
+        ("https://10.0.0.5/repo.git", False),
         ("ext::sh -c id", False),
         ("https://bitbucket.org/acme/shop", False),  # goes through the Bitbucket path, with the token
     ],

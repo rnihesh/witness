@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import re
 import secrets
+import socket
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from urllib.parse import urlsplit
 
 from sqlalchemy import func, select
 
@@ -98,12 +101,27 @@ def parse_bitbucket_repo(value: str) -> RepoRef | None:
     return RepoRef(m[1], m[2]) if m else None
 
 
+def _public_host(url: str) -> bool:
+    """True when every address the host resolves to is on the public internet, so a tenant can't point a clone at
+    this server's own network."""
+    host = urlsplit(url).hostname
+    if not host:
+        return False
+    try:
+        addrs = {a[4][0] for a in socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)}
+    except OSError, UnicodeError:
+        return False
+    return bool(addrs) and all(ipaddress.ip_address(a.split("%")[0]).is_global for a in addrs)
+
+
 def is_git_url(value: str) -> bool:
     """A public git address elsewhere. Local paths are for the local simulator only: on a server they would let a
     tenant read our own disk."""
     if parse_bitbucket_repo(value):
         return False
-    return value.startswith("https://") or (settings.dev_skip_fit and value.startswith("file://"))
+    if settings.dev_skip_fit and value.startswith("file://"):
+        return True
+    return value.startswith("https://") and _public_host(value)
 
 
 def resolve_repo(tenant: Tenant, issue_key: str) -> tuple[J.RepoSpec, RepoRef | None, str | None] | None:
@@ -188,18 +206,21 @@ async def start(fctx: ForgeContext, message: dict[str, Any]) -> Task:
     context_id = message.get("contextId") or str(uuid.uuid4())
     tenant = await upsert_tenant(fctx) if fctx.installation_id else None
 
-    if not item:  # Rovo chat: look for an issue key in the text
+    if item:
+        wanted = (item.get("fields") or {}).get("key") or item.get("key") or str(item.get("id") or "")
+    else:  # Rovo chat: look for an issue key in the text
         m = ISSUE_KEY.search(text.upper())
         if not m:
             return await new_task(context_id, fctx, invocation, {}, a2a.COMPLETED, HELP)
-        try:
-            item = await jira_for(fctx).issue(m.group(1))
-        except JiraError:
-            return await new_task(context_id, fctx, invocation, {}, a2a.COMPLETED,
-                                  f"I can't open {m.group(1)}. Check the key and your access to it.")  # fmt: skip
-        item = {"id": item["id"], "key": item["key"], "fields": {}}
-    key = (item.get("fields") or {}).get("key") or item.get("key") or str(item.get("id"))
-    item.setdefault("key", key)
+        wanted = m.group(1)
+    # Jira decides which issue this is and whether the caller can see it; the message body is never trusted for that.
+    try:
+        found = await jira_for(fctx).issue(wanted)
+    except JiraError:
+        return await new_task(context_id, fctx, invocation, {}, a2a.REJECTED,
+                              f"I can't open {wanted}. Check the key and your access to it.")  # fmt: skip
+    key = found["key"]
+    item = {"id": found["id"], "key": key, "fields": {}}
 
     limit = await over_limits(fctx.installation_id)
     if limit:
@@ -224,7 +245,13 @@ async def start(fctx: ForgeContext, message: dict[str, Any]) -> Task:
 
 
 def jira_for(fctx: ForgeContext) -> Jira:
+    """Reads as the invoking user, so Jira's own permissions decide what Witness can see."""
     return Jira(fctx.api_base_url, fctx.user_token or fctx.system_token or "")
+
+
+def jira_as_app(fctx: ForgeContext) -> Jira:
+    """Writes as the app, so comments and links show up from Witness, not from the person who asked."""
+    return Jira(fctx.api_base_url, fctx.system_token or fctx.user_token or "")
 
 
 async def start_issue(fctx: ForgeContext, issue_key: str, invocation: str) -> Task:
@@ -276,14 +303,14 @@ async def _issue_spec(jira: Jira, item: dict[str, Any], key: str) -> J.IssueSpec
 async def _run(task: Task, fctx: ForgeContext, tenant: Tenant, item: dict[str, Any],
                repo: tuple[J.RepoSpec, RepoRef | None, str | None]) -> None:  # fmt: skip
     spec_repo, bb_ref, auth = repo
-    jira = jira_for(fctx)
+    jira, app = jira_for(fctx), jira_as_app(fctx)
     issue_id = task.issue_id or task.issue_key
     try:
         if _slots.locked():
             await set_state(task.id, a2a.WORKING, "Waiting for a free runner")
         async with _slots:
             issue = await _issue_spec(jira, item, task.issue_key or "")
-            await _try(jira.comment(issue_id, adf.doc(adf.para(
+            await _try(app.comment(issue_id, adf.doc(adf.para(
                 "Witness is reproducing this bug. Live progress: ", adf.txt("run page", link=public_url(task)))))
             )  # fmt: skip
             opts = tenant.options or {}
@@ -305,9 +332,9 @@ async def _run(task: Task, fctx: ForgeContext, tenant: Tenant, item: dict[str, A
         if result.status == J.Status.reproduced and bb_ref and tenant.bitbucket_token_enc and opts.get("open_pr", True):
             pr_url = await _try(_open_pr(tenant, bb_ref, issue, result))
         summary_md = render_markdown(issue, result, pr_url, public_url(task))
-        await _try(jira.comment(issue_id, render_adf(issue, result, pr_url, public_url(task))))
+        await _try(app.comment(issue_id, render_adf(issue, result, pr_url, public_url(task))))
         if pr_url:
-            await _try(jira.remote_link(issue_id, pr_url, f"Witness: reproduction for {issue.key}"))
+            await _try(app.remote_link(issue_id, pr_url, f"Witness: reproduction for {issue.key}"))
         await add_artifact(task.id, "Witness report", summary_md)
         state = a2a.FAILED if result.status == J.Status.error else a2a.COMPLETED
         cost = sum(u.cost_usd for u in result.usage)
@@ -341,13 +368,21 @@ async def _open_pr(tenant: Tenant, ref: RepoRef, issue: J.IssueSpec, result: J.R
     files: dict[str, str | None] = {result.test.path: result.test.content}
     if result.fix:
         files.update({f.path: f.content for f in result.fix.files})
-    title = f"{issue.key}: {'Fix' if result.fix else 'Reproduce'} {issue.summary}"
+    title = pr_title(issue, bool(result.fix))
     await bb.commit_files(ref, branch, parent, f"{title}\n\nReproduction test by Witness.", files)
     pr = await bb.open_pr(ref, branch, dest, title, render_markdown(issue, result, None, None))
     return pr["links"]["html"]["href"]
 
 
 # ---------- rendering ----------
+
+
+def pr_title(issue: J.IssueSpec, fixed: bool) -> str:
+    """Reads like "Fix KAN-1: discounted prices are a cent off", keeping words like "API" capitalised."""
+    s = issue.summary.strip().rstrip(".")
+    if len(s) > 1 and s[0].isupper() and not s[1].isupper():
+        s = s[0].lower() + s[1:]
+    return f"{'Fix' if fixed else 'Reproduce'} {issue.key}: {s}"[:200]
 
 
 def render_markdown(issue: J.IssueSpec, r: J.Result, pr_url: str | None, run_url: str | None) -> str:
@@ -359,7 +394,7 @@ def render_markdown(issue: J.IssueSpec, r: J.Result, pr_url: str | None, run_url
             out.append(f"```\n{r.test.content.strip()[:3000]}\n```")
         if r.culprit:
             c = r.culprit
-            out.append(f"**Broken by** `{c.commit[:10]}` \"{c.message}\" by {c.author} "
+            out.append(f"**Broken by** `{c.commit[:10]}` \"{c.message}\" by {c.author.split(' <')[0]} "
                        f"({c.confidence.value} confidence, {c.steps} test runs). {c.reason}")  # fmt: skip
         elif r.status == J.Status.reproduced:
             out.append("No earlier commit passes the test, so the bug may be as old as the code it tests.")
@@ -401,8 +436,9 @@ def render_adf(issue: J.IssueSpec, r: J.Result, pr_url: str | None, run_url: str
         blocks.append(adf.para(adf.txt(title.get(r.status, "Witness could not finish. "), bold=True), r.summary))
         if r.question:
             blocks.append(adf.para(adf.txt("Question: ", bold=True), r.question))
-    links = [adf.txt("Run details", link=run_url)]
     if pr_url:
-        links = [adf.txt("Pull request", link=pr_url), adf.txt("  ·  "), *links]
-    blocks.append(adf.para(*links))
+        blocks.append(adf.para("Review the ", adf.txt("pull request", link=pr_url), " or see ",
+                               adf.txt("every test run", link=run_url), "."))  # fmt: skip
+    else:
+        blocks.append(adf.para("See ", adf.txt("every test run", link=run_url), "."))
     return adf.doc(*blocks)

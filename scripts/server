@@ -12,7 +12,7 @@ if [ "$FORGE_APP_ID" = $none ] || [ "$FORGE_BITBUCKET_APP_ID" = $none ]; then
   exit 1
 fi
 export FORGE_APP_ID FORGE_BITBUCKET_APP_ID DOCKER_CONTEXT=${DOCKER_CONTEXT:-desktop-linux}
-export PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-http://localhost:3100}
+export PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-https://witness.niheshr.com}
 unset WITNESS_DEV_SKIP_FIT
 docker image inspect witness-sandbox >/dev/null 2>&1 || { echo "Open Docker Desktop, wait until it says running, then try again." >&2; exit 1; }
 echo "Witness server starting. Leave this tab open."
