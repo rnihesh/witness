@@ -20,11 +20,10 @@ services:
   api:
     image: witness-api:latest
     restart: unless-stopped
-    env_file: .env
+    env_file: .env   # set WITNESS_TRUSTED_PROXIES there to Caddy's exact address on "edge"
     environment:
       DATABASE_URL: postgresql+asyncpg://witness:${POSTGRES_PASSWORD}@db:5432/witness
       WITNESS_WORK_ROOT: /opt/witness/jobs   # same path on the host, so sandbox bind mounts line up
-      WITNESS_TRUSTED_PROXIES: 172.30.0.0/24
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /opt/witness/jobs:/opt/witness/jobs
