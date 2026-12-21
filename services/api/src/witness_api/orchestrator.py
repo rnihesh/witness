@@ -180,7 +180,7 @@ async def new_task(context_id: str, fctx: ForgeContext, invocation: str, item: d
         issue_id=str(item.get("id") or "") or None,
         issue_key=fields.get("key") or item.get("key"),
         invocation=invocation,
-        principal=fctx.principal,
+        principal=None,  # Atlassian account ids are personal data; Witness does not keep them
         state=state,
         status_text=text,
         repo=repo,

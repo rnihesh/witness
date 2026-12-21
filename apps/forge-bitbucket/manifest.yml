@@ -11,8 +11,9 @@ modules:
   bitbucket:mergeCheck:
     - key: witness-merge-check
       name: Witness reproduction test
-      description: Runs the test that reproduced the linked bug. The pull request can
-        merge only when that test passes.
+      description: Runs the test that reproduced the linked Jira bug on this pull
+        request and passes only when that test passes. Mark it required to block
+        merges until the bug is fixed.
       function: merge-check
       triggers:
         - on-code-pushed

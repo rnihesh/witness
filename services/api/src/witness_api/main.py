@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from witness_api import routes_a2a, routes_bitbucket, routes_config, routes_public
+from witness_api import routes_a2a, routes_bitbucket, routes_config, routes_public, routes_support
 from witness_api.db import init_db
 
 
@@ -21,6 +21,7 @@ app.include_router(routes_a2a.router)
 app.include_router(routes_bitbucket.router)
 app.include_router(routes_config.router)
 app.include_router(routes_public.router)
+app.include_router(routes_support.router)
 
 
 @app.get("/healthz", status_code=204)

@@ -48,6 +48,12 @@ export default function Layout({ children }: { children: ReactNode }) {
           <Link href="/privacy" className="hover:text-ink">
             Privacy
           </Link>
+          <Link href="/terms" className="hover:text-ink">
+            Terms
+          </Link>
+          <Link href="/support" className="hover:text-ink">
+            Support
+          </Link>
           <Link href="/install" className="hover:text-ink">
             Set up
           </Link>
