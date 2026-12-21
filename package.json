@@ -1,0 +1,12 @@
+{
+  "name": "witness",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "typescript": "5.9.2"
+  }
+}

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# The Witness API on localhost:8080, for the real Jira and Bitbucket apps. Stop with Ctrl+C.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+set -a; . ./.env; set +a
+id() { sed -n 's|^  id: ari:cloud:ecosystem::app/||p' "apps/forge-$1/manifest.yml"; }
+none=00000000-0000-0000-0000-000000000000
+FORGE_APP_ID=$(id jira)
+FORGE_BITBUCKET_APP_ID=$(id bitbucket)
+if [ "$FORGE_APP_ID" = $none ] || [ "$FORGE_BITBUCKET_APP_ID" = $none ]; then
+  echo "Create both apps first (./scripts/forge jira register, ./scripts/forge bitbucket register)." >&2
+  exit 1
+fi
+export FORGE_APP_ID FORGE_BITBUCKET_APP_ID DOCKER_CONTEXT=${DOCKER_CONTEXT:-desktop-linux}
+export PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-http://localhost:3100}
+unset WITNESS_DEV_SKIP_FIT
+docker image inspect witness-sandbox >/dev/null 2>&1 || { echo "Open Docker Desktop, wait until it says running, then try again." >&2; exit 1; }
+echo "Witness server starting. Leave this tab open."
+exec uv run uvicorn witness_api.main:app --host 127.0.0.1 --port 8080 --proxy-headers

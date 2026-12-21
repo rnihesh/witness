@@ -1,0 +1,17 @@
+{
+  "repo": {
+    "clone_url": "file://__FIXTURE__",
+    "ref": "main",
+    "web_url": "local fixture"
+  },
+  "issue": {
+    "key": "SHOP-42",
+    "summary": "Discounted prices are a cent off",
+    "description": "Since last week some prices in the cart are one cent off. Example: an item priced 2.675 with a 0% discount shows 2.67 in the cart, but it should be 2.68 (we round half-up to cents, same as invoices). It used to be right."
+  },
+  "options": {
+    "bisect": true,
+    "fix": false,
+    "max_minutes": 20
+  }
+}

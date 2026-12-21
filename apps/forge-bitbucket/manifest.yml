@@ -1,0 +1,48 @@
+app:
+  id: ari:cloud:ecosystem::app/6d3a60f6-83f1-482f-a560-d77e7b965690
+  runtime:
+    name: nodejs24.x
+
+environment:
+  variables:
+    - WITNESS_API_URL
+
+modules:
+  bitbucket:mergeCheck:
+    - key: witness-merge-check
+      name: Witness reproduction test
+      description: Runs the test that reproduced the linked bug. The pull request can
+        merge only when that test passes.
+      function: merge-check
+      triggers:
+        - on-code-pushed
+        - on-merge
+
+  bitbucket:repoPullRequestOverviewPanel:
+    - key: witness-pr-panel
+      title: Witness
+      resource: panel
+      render: native
+      resolver:
+        function: resolver
+
+  function:
+    - key: merge-check
+      handler: index.mergeCheck
+    - key: resolver
+      handler: index.resolver
+
+remotes:
+  - key: witness-api
+    baseUrl: ${WITNESS_API_URL}
+    operations:
+      - compute
+
+resources:
+  - key: panel
+    path: src/panel.tsx
+
+permissions:
+  scopes:
+    - read:pullrequest:bitbucket
+    - read:repository:bitbucket

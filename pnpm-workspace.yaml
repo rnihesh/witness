@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+
+# The Forge bundler does not follow pnpm's symlinked node_modules.
+nodeLinker: hoisted
+
+# No dependency may run install scripts unless it is listed here as true.
+allowBuilds:
+  iframe-resizer: false

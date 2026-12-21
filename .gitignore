@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.claude/
+tmp/
+node_modules/
+.venv/
+__pycache__/
+.next/
+*.tsbuildinfo
+.pytest_cache/
+.ruff_cache/
+.remember/

@@ -1,0 +1,10 @@
+[project]
+name = "witness-core"
+version = "0.1.0"
+description = "Shared types for Witness: the runner job contract."
+requires-python = ">=3.15"
+dependencies = ["pydantic>=2.14"]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"

@@ -1,0 +1,21 @@
+{
+  "name": "witness-forge-jira",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src",
+    "forge": "forge"
+  },
+  "dependencies": {
+    "@forge/bridge": "^7.5.0",
+    "@forge/react": "^12.6.1",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@forge/cli": "^16.1.0",
+    "@types/react": "^18.3.33",
+    "oxlint": "^1.98.0",
+    "typescript": "5.9.2"
+  }
+}

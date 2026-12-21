@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Forge CLI with this project's login. Usage: ./scripts/forge jira|bitbucket <forge command...>
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+app=${1:?usage: ./scripts/forge jira|bitbucket <command>}
+shift
+set -a; . "$root/.env"; set +a
+if [ "${1:-}" = deploy ] && [ -z "${WITNESS_API_URL:-}" ]; then
+  echo "WITNESS_API_URL is not set in .env" >&2
+  exit 1
+fi
+export WITNESS_API_URL=${WITNESS_API_URL:-https://example.com} HOME="$root/tmp/forge-home"
+cd "$root/apps/forge-$app"
+exec node --no-deprecation "$root/node_modules/@forge/cli/out/bin/cli.js" "$@"

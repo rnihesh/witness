@@ -1,0 +1,127 @@
+app:
+  id: ari:cloud:ecosystem::app/08ea2c02-82ce-4845-abb8-6b21661cea1b
+  runtime:
+    name: nodejs24.x
+
+# Public address of services/api, set with: forge variables set / shell env at deploy time.
+environment:
+  variables:
+    - WITNESS_API_URL
+
+modules:
+  rovo:agentConnector:
+    - key: witness-agent
+      name: Witness
+      description: Reproduces a bug as a failing test, finds the commit that broke it,
+        and opens a pull request with the test and a fix.
+      icon: resource:static;icons/witness.svg
+      productContexts:
+        - jira
+      protocols:
+        agent2Agent:
+          version: "1.0"
+          jsonRpcTransport:
+            endpoint: a2a
+            streaming: true
+
+  jira:issuePanel:
+    - key: witness-panel
+      title: Witness
+      icon: resource:static;icons/witness.svg
+      resource: panel
+      render: native
+      resolver:
+        endpoint: api
+
+  jira:adminPage:
+    - key: witness-admin
+      title: Witness
+      icon: resource:static;icons/witness.svg
+      resource: admin
+      render: native
+      useAsConfig: true
+      resolver:
+        endpoint: api
+
+  action:
+    - key: reproduce-bug
+      name: Reproduce a bug
+      endpoint: action-reproduce
+      actionVerb: TRIGGER
+      description: Start Witness on a Jira bug. It writes a failing test, finds the
+        commit that broke the code, and opens a pull request. Takes a few
+        minutes, so check progress with get-reproduction.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the bug, for example SHOP-42
+    - key: get-reproduction
+      name: Get a bug's reproduction
+      endpoint: action-status
+      actionVerb: GET
+      description: Get the latest Witness run for a Jira bug, with its state, the
+        failing test, the commit that broke it, the fix and the pull request
+        link.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the bug, for example SHOP-42
+
+  rovo:mcp:
+    - key: witness-mcp
+      name: Witness
+      tools:
+        - reproduce-bug
+        - get-reproduction
+
+  endpoint:
+    - key: a2a
+      remote: witness-api
+      route:
+        path: /a2a/json-rpc
+      auth: &tokens
+        appUserToken:
+          enabled: true
+        appSystemToken:
+          enabled: true
+    - key: api
+      remote: witness-api
+      auth: *tokens
+    - key: action-reproduce
+      remote: witness-api
+      route:
+        path: /forge/actions/reproduce
+      auth: *tokens
+    - key: action-status
+      remote: witness-api
+      route:
+        path: /forge/actions/status
+      auth: *tokens
+
+remotes:
+  - key: witness-api
+    baseUrl: ${WITNESS_API_URL}
+    operations:
+      - compute
+      - storage
+    storage:
+      inScopeEUD: true
+
+resources:
+  - key: static
+    path: static
+  - key: panel
+    path: src/panel.tsx
+  - key: admin
+    path: src/admin.tsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:app-user-token
+    - read:app-system-token

@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #121a36);
+  --raised: light-dark(#eef2fc, #1b2649);
+  --ink: light-dark(#17214a, #e8edff);
+  --muted: light-dark(#55618c, #a3b0da);
+  --rule: light-dark(#cfd8f1, #33416f);
+  --link: light-dark(#3350c8, #9fb4f2);
+  --idle: light-dark(#b4c1ea, #4a5a92);
+  --pass: light-dark(#16815a, #4cc893);
+  --fail: light-dark(#d92f25, #ff6b60);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-link: var(--link);
+  --color-idle: var(--idle);
+  --color-pass: var(--pass);
+  --color-fail: var(--fail);
+  --font-sans: var(--font-text);
+  --font-mono: var(--font-code);
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-text), sans-serif;
+    line-height: 1.55;
+  }
+  h1, h2, h3 {
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  code, pre { font-variant-ligatures: none; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+}

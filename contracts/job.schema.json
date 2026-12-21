@@ -1,0 +1,1041 @@
+{
+  "$defs": {
+    "BisectStepEvent": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "bisect_step",
+          "default": "bisect_step",
+          "title": "Type",
+          "type": "string"
+        },
+        "commit": {
+          "title": "Commit",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/TestOutcome"
+        },
+        "remaining": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remaining"
+        },
+        "back": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many first-parent commits before repo.ref this one is.",
+          "title": "Back"
+        }
+      },
+      "required": [
+        "job_id",
+        "seq",
+        "ts",
+        "commit",
+        "outcome"
+      ],
+      "title": "BisectStepEvent",
+      "type": "object"
+    },
+    "Confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "Culprit": {
+      "properties": {
+        "commit": {
+          "title": "Commit",
+          "type": "string"
+        },
+        "author": {
+          "title": "Author",
+          "type": "string"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "files": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "steps": {
+          "title": "Steps",
+          "type": "integer"
+        },
+        "reason": {
+          "description": "Why this commit: what it changed that the test catches.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "commit",
+        "author",
+        "message",
+        "confidence",
+        "steps",
+        "reason"
+      ],
+      "title": "Culprit",
+      "type": "object"
+    },
+    "CulpritEvent": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "culprit",
+          "default": "culprit",
+          "title": "Type",
+          "type": "string"
+        },
+        "culprit": {
+          "$ref": "#/$defs/Culprit"
+        }
+      },
+      "required": [
+        "job_id",
+        "seq",
+        "ts",
+        "culprit"
+      ],
+      "title": "CulpritEvent",
+      "type": "object"
+    },
+    "ErrorEvent": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "error",
+          "default": "error",
+          "title": "Type",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "fatal": {
+          "default": true,
+          "title": "Fatal",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "job_id",
+        "seq",
+        "ts",
+        "message"
+      ],
+      "title": "ErrorEvent",
+      "type": "object"
+    },
+    "FileChange": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Full new content; None when the file was deleted.",
+          "title": "Content"
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ],
+      "title": "FileChange",
+      "type": "object"
+    },
+    "Fix": {
+      "properties": {
+        "diff": {
+          "description": "Unified diff against repo.ref, test file excluded.",
+          "title": "Diff",
+          "type": "string"
+        },
+        "files": {
+          "default": [],
+          "description": "Changed files in full, for committing through an API.",
+          "items": {
+            "$ref": "#/$defs/FileChange"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "repro_passes": {
+          "title": "Repro Passes",
+          "type": "boolean"
+        },
+        "suite_passes": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None when the suite was not run.",
+          "title": "Suite Passes"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "diff",
+        "repro_passes",
+        "explanation"
+      ],
+      "title": "Fix",
+      "type": "object"
+    },
+    "FixEvent": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "fix",
+          "default": "fix",
+          "title": "Type",
+          "type": "string"
+        },
+        "fix": {
+          "$ref": "#/$defs/Fix"
+        }
+      },
+      "required": [
+        "job_id",
+        "seq",
+        "ts",
+        "fix"
+      ],
+      "title": "FixEvent",
+      "type": "object"
+    },
+    "Hints": {
+      "description": "Context from Teamwork Graph and Jira that narrows the search. All optional.",
+      "properties": {
+        "good_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A commit believed to be free of the bug (e.g. last good deploy).",
+          "title": "Good Ref"
+        },
+        "suspect_commits": {
+          "default": [],
+          "description": "Commits linked to the issue or recent PRs, most likely first.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Suspect Commits",
+          "type": "array"
+        },
+        "paths": {
+          "default": [],
+          "description": "Files or folders the issue likely concerns.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Paths",
+          "type": "array"
+        }
+      },
+      "title": "Hints",
+      "type": "object"
+    },
+    "IssueComment": {
+      "properties": {
+        "author": {
+          "title": "Author",
+          "type": "string"
+        },
+        "body": {
+          "title": "Body",
+          "type": "string"
+        },
+        "created": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created"
+        }
+      },
+      "required": [
+        "author",
+        "body"
+      ],
+      "title": "IssueComment",
+      "type": "object"
+    },
+    "IssueSpec": {
+      "properties": {
+        "key": {
+          "description": "Jira key, e.g. SHOP-42.",
+          "title": "Key",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "comments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/IssueComment"
+          },
+          "title": "Comments",
+          "type": "array"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "key",
+        "summary"
+      ],
+      "title": "IssueSpec",
+      "type": "object"
+    },
+    "JobOptions": {
+      "properties": {
+        "bisect": {
+          "default": true,
+          "title": "Bisect",
+          "type": "boolean"
+        },
+        "fix": {
+          "default": false,
+          "title": "Fix",
+          "type": "boolean"
+        },
+        "max_minutes": {
+          "default": 25,
+          "maximum": 55,
+          "minimum": 1,
+          "title": "Max Minutes",
+          "type": "integer"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "LLM model id; runner default when empty.",
+          "title": "Model"
+        },
+        "max_bisect_steps": {
+          "default": 40,
+          "title": "Max Bisect Steps",
+          "type": "integer"
+        }
+      },
+      "title": "JobOptions",
+      "type": "object"
+    },
+    "JobSpec": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "repo": {
+          "$ref": "#/$defs/RepoSpec"
+        },
+        "issue": {
+          "$ref": "#/$defs/IssueSpec"
+        },
+        "hints": {
+          "$ref": "#/$defs/Hints",
+          "default": {
+            "good_ref": null,
+            "suspect_commits": [],
+            "paths": []
+          }
+        },
+        "options": {
+          "$ref": "#/$defs/JobOptions",
+          "default": {
+            "bisect": true,
+            "fix": false,
+            "max_minutes": 25,
+            "model": null,
+            "max_bisect_steps": 40
+          }
+        }
+      },
+      "required": [
+        "job_id",
+        "repo",
+        "issue"
+      ],
+      "title": "JobSpec",
+      "type": "object"
+    },
+    "Language": {
+      "enum": [
+        "python",
+        "javascript",
+        "typescript",
+        "java",
+        "unknown"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "LogEvent": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "log",
+          "default": "log",
+          "title": "Type",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "seq",
+        "ts",
+        "message"
+      ],
+      "title": "LogEvent",
+      "type": "object"
+    },
+    "RepoSpec": {
+      "properties": {
+        "clone_url": {
+          "description": "HTTPS clone URL, no credentials in it.",
+          "title": "Clone Url",
+          "type": "string"
+        },
+        "ref": {
+          "description": "Commit or branch that shows the bug (usually the default branch head).",
+          "title": "Ref",
+          "type": "string"
+        },
+        "default_branch": {
+          "default": "main",
+          "title": "Default Branch",
+          "type": "string"
+        },
+        "web_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Browser URL of the repo, for links to commits.",
+          "title": "Web Url"
+        }
+      },
+      "required": [
+        "clone_url",
+        "ref"
+      ],
+      "title": "RepoSpec",
+      "type": "object"
+    },
+    "Result": {
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "summary": {
+          "description": "Two or three plain sentences for the Jira comment.",
+          "title": "Summary",
+          "type": "string"
+        },
+        "question": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When needs_info: what to ask the reporter.",
+          "title": "Question"
+        },
+        "test": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TestArtifact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "failing_run": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TestRunEvent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "culprit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Culprit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fix": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fix"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "usage": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Usage"
+          },
+          "title": "Usage",
+          "type": "array"
+        },
+        "duration_s": {
+          "default": 0.0,
+          "title": "Duration S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "status",
+        "summary"
+      ],
+      "title": "Result",
+      "type": "object"
+    },
+    "ResultEvent": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "result",
+          "default": "result",
+          "title": "Type",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/Result"
+        }
+      },
+      "required": [
+        "job_id",
+        "seq",
+        "ts",
+        "result"
+      ],
+      "title": "ResultEvent",
+      "type": "object"
+    },
+    "Stage": {
+      "enum": [
+        "clone",
+        "explore",
+        "setup",
+        "write_test",
+        "verify",
+        "find_good",
+        "bisect",
+        "fix",
+        "done"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "StageEvent": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "stage",
+          "default": "stage",
+          "title": "Type",
+          "type": "string"
+        },
+        "stage": {
+          "$ref": "#/$defs/Stage"
+        },
+        "message": {
+          "default": "",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "seq",
+        "ts",
+        "stage"
+      ],
+      "title": "StageEvent",
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "reproduced",
+        "not_reproduced",
+        "needs_info",
+        "error"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "TestArtifact": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "command": {
+          "title": "Command",
+          "type": "string"
+        },
+        "setup": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Setup",
+          "type": "array"
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "framework": {
+          "title": "Framework",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "content",
+        "command",
+        "language",
+        "framework"
+      ],
+      "title": "TestArtifact",
+      "type": "object"
+    },
+    "TestOutcome": {
+      "enum": [
+        "passed",
+        "failed",
+        "error",
+        "timeout"
+      ],
+      "title": "TestOutcome",
+      "type": "string"
+    },
+    "TestRunEvent": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "test_run",
+          "default": "test_run",
+          "title": "Type",
+          "type": "string"
+        },
+        "commit": {
+          "title": "Commit",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/TestOutcome"
+        },
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exit Code"
+        },
+        "duration_s": {
+          "title": "Duration S",
+          "type": "number"
+        },
+        "output_tail": {
+          "description": "Last ~4 KB of combined output.",
+          "title": "Output Tail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "seq",
+        "ts",
+        "commit",
+        "outcome",
+        "exit_code",
+        "duration_s",
+        "output_tail"
+      ],
+      "title": "TestRunEvent",
+      "type": "object"
+    },
+    "TestWrittenEvent": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "test_written",
+          "default": "test_written",
+          "title": "Type",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "command": {
+          "description": "Shell command that runs only this test, from the repo root.",
+          "title": "Command",
+          "type": "string"
+        },
+        "setup": {
+          "default": [],
+          "description": "Commands that prepare the repo before the test (install deps, build).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Setup",
+          "type": "array"
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "framework": {
+          "title": "Framework",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "seq",
+        "ts",
+        "path",
+        "content",
+        "command",
+        "language",
+        "framework"
+      ],
+      "title": "TestWrittenEvent",
+      "type": "object"
+    },
+    "Usage": {
+      "properties": {
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "input_tokens": {
+          "default": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "description": "Wrapper used only to export one schema holding both directions.",
+  "properties": {
+    "spec": {
+      "$ref": "#/$defs/JobSpec"
+    },
+    "event": {
+      "discriminator": {
+        "mapping": {
+          "bisect_step": "#/$defs/BisectStepEvent",
+          "culprit": "#/$defs/CulpritEvent",
+          "error": "#/$defs/ErrorEvent",
+          "fix": "#/$defs/FixEvent",
+          "log": "#/$defs/LogEvent",
+          "result": "#/$defs/ResultEvent",
+          "stage": "#/$defs/StageEvent",
+          "test_run": "#/$defs/TestRunEvent",
+          "test_written": "#/$defs/TestWrittenEvent"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/StageEvent"
+        },
+        {
+          "$ref": "#/$defs/LogEvent"
+        },
+        {
+          "$ref": "#/$defs/TestWrittenEvent"
+        },
+        {
+          "$ref": "#/$defs/TestRunEvent"
+        },
+        {
+          "$ref": "#/$defs/BisectStepEvent"
+        },
+        {
+          "$ref": "#/$defs/CulpritEvent"
+        },
+        {
+          "$ref": "#/$defs/FixEvent"
+        },
+        {
+          "$ref": "#/$defs/ResultEvent"
+        },
+        {
+          "$ref": "#/$defs/ErrorEvent"
+        }
+      ],
+      "title": "Event"
+    }
+  },
+  "required": [
+    "spec",
+    "event"
+  ],
+  "title": "JobContract",
+  "type": "object"
+}

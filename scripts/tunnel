@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# https://witness.niheshr.com to localhost:8080, through nginx on the VM (ssh host "oracle"). Stop with Ctrl+C.
+# The VM side is scripts/witness.nginx.conf.
+set -euo pipefail
+echo "Connecting https://witness.niheshr.com to this machine. Leave this tab open."
+exec ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+  -R 127.0.0.1:18080:127.0.0.1:8080 oracle

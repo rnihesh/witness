@@ -1,0 +1,438 @@
+# Generated from services/api. Do not edit.
+openapi: 3.1.0
+info:
+  title: Witness
+  version: 0.1.0
+paths:
+  /a2a/json-rpc:
+    post:
+      summary: Json Rpc
+      operationId: json_rpc_a2a_json_rpc_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /bitbucket/merge-check:
+    post:
+      summary: Merge Check
+      operationId: merge_check_bitbucket_merge_check_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PullRequestIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Merge Check Bitbucket Merge Check Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /bitbucket/pull-request:
+    post:
+      summary: Pull Request
+      operationId: pull_request_bitbucket_pull_request_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PullRequestIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Pull Request Bitbucket Pull Request Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /forge/config/get:
+    post:
+      summary: Get Config
+      operationId: get_config_forge_config_get_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigOut'
+  /forge/config/save:
+    post:
+      summary: Save Config
+      operationId: save_config_forge_config_save_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /forge/config/check-repo:
+    post:
+      summary: Check Repo
+      description: Confirm the token can read the repo, before saving.
+      operationId: check_repo_forge_config_check_repo_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Check Repo Forge Config Check Repo Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/runs/{token}:
+    get:
+      summary: Run
+      operationId: run_api_runs__token__get
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Token
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Run Api Runs  Token  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /forge/start-run:
+    post:
+      summary: Start Run
+      operationId: start_run_forge_start_run_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Start Run Forge Start Run Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /forge/actions/reproduce:
+    post:
+      summary: Action Reproduce
+      operationId: action_reproduce_forge_actions_reproduce_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Action Reproduce Forge Actions Reproduce Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /forge/actions/status:
+    post:
+      summary: Action Status
+      operationId: action_status_forge_actions_status_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Action Status Forge Actions Status Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /forge/issue-runs:
+    post:
+      summary: Issue Runs
+      description: Runs for one issue on the caller's site, newest first.
+      operationId: issue_runs_forge_issue_runs_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  additionalProperties: true
+                  type: object
+                type: array
+                title: Response Issue Runs Forge Issue Runs Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /healthz:
+    get:
+      summary: Healthz
+      operationId: healthz_healthz_get
+      responses:
+        '204':
+          description: Successful Response
+components:
+  schemas:
+    ActionIn:
+      properties:
+        issueKey:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Issuekey
+        payload:
+          additionalProperties: true
+          type: object
+          title: Payload
+          default: {}
+      type: object
+      title: ActionIn
+      description: Rovo sends the action inputs at the top level, or under "payload"
+        depending on the caller.
+    CheckIn:
+      properties:
+        repo:
+          type: string
+          title: Repo
+        bitbucket_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Bitbucket Token
+      type: object
+      required:
+      - repo
+      title: CheckIn
+    ConfigIn:
+      properties:
+        bitbucket_workspace:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Bitbucket Workspace
+        bitbucket_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Bitbucket Token
+          description: Only sent when changed; never returned.
+        default_repo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Default Repo
+        project_repos:
+          additionalProperties:
+            type: string
+          type: object
+          title: Project Repos
+          default: {}
+        fix:
+          type: boolean
+          title: Fix
+          default: true
+        open_pr:
+          type: boolean
+          title: Open Pr
+          default: true
+      type: object
+      title: ConfigIn
+    ConfigOut:
+      properties:
+        bitbucket_workspace:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Bitbucket Workspace
+        has_bitbucket_token:
+          type: boolean
+          title: Has Bitbucket Token
+        default_repo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Default Repo
+        project_repos:
+          additionalProperties:
+            type: string
+          type: object
+          title: Project Repos
+        fix:
+          type: boolean
+          title: Fix
+        open_pr:
+          type: boolean
+          title: Open Pr
+      type: object
+      required:
+      - bitbucket_workspace
+      - has_bitbucket_token
+      - default_repo
+      - project_repos
+      - fix
+      - open_pr
+      title: ConfigOut
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    IssueIn:
+      properties:
+        issue_key:
+          type: string
+          pattern: ^[A-Za-z][A-Za-z0-9_]+-\d+$
+          title: Issue Key
+      type: object
+      required:
+      - issue_key
+      title: IssueIn
+    PullRequestIn:
+      properties:
+        repo:
+          type: string
+          title: Repo
+        source_repo:
+          type: string
+          title: Source Repo
+        pr_id:
+          type: integer
+          title: Pr Id
+        commit:
+          type: string
+          pattern: ^[0-9a-f]{7,40}$
+          title: Commit
+        branch:
+          type: string
+          title: Branch
+        title:
+          type: string
+          title: Title
+      type: object
+      required:
+      - repo
+      - source_repo
+      - pr_id
+      - commit
+      - branch
+      - title
+      title: PullRequestIn
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
