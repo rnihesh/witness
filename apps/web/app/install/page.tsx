@@ -45,13 +45,17 @@ export default function Page() {
         <Step title="Assign a bug">
           <p>
             Open a bug and assign it to Witness, or press “Reproduce this bug” in the Witness panel. Progress shows on the
-            issue, and the result arrives as a comment.
+            issue, and the result arrives as a comment from Witness with a link to the full run.
+          </p>
+          <p>
+            Assigning to an agent needs Rovo on your site. Without Rovo, the panel button does the same job.
           </p>
         </Step>
         <Step title="Block merges until the bug is fixed">
           <p>
-            Add Witness to your Bitbucket workspace, turn on custom merge checks in the workspace settings, then set
-            “Witness reproduction test” to required for the repository.
+            Add Witness to your Bitbucket workspace, turn on custom merge checks in the workspace settings, then add
+            “Witness reproduction test” to the repository. It reports pass or fail on every pull request that names the
+            bug. On Bitbucket Premium, mark it required and it blocks the merge until the test passes.
           </p>
           <Install href={bitbucket}>Add to Bitbucket</Install>
         </Step>
