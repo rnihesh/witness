@@ -23,7 +23,18 @@ Works with Python, JavaScript, TypeScript and Java.
 
 SHOP-2 took about a minute from assignment to pull request and cost under one cent in model calls. Every run has a public page with each test run Witness made, for example [SHOP-2](https://witness.niheshr.com/runs/V-xN_AoP7feES7X_7mCZTQ).
 
-BENCH_PLACEHOLDER
+## Benchmark
+
+70 issues from SWE-bench Verified, picked before the first run. Witness gets only the issue text and the buggy commit. A run counts as a success when its test fails on the buggy commit and passes once the project's accepted fix is applied, which Witness never sees.
+
+| | |
+|---|---|
+| Success | 26 of 70 (37%) |
+| Precision (of bugs Witness said it reproduced) | 26 of 41 (63%) |
+| Median time per issue | 3.6 minutes |
+| Model cost for all 70 | $0.40 (gpt-6-luna) |
+
+Scored in our own sandbox, not the official SWT-Bench harness. Every miss is listed in `bench/results/swt.summary.json`. Details in [bench/README.md](bench/README.md).
 
 ## How it fits together
 

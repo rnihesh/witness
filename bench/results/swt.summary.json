@@ -1,0 +1,231 @@
+{
+ "instances": 70,
+ "claimed": 41,
+ "successes": 26,
+ "success_rate": 0.371,
+ "precision": 0.634,
+ "median_seconds": 217.6,
+ "cost_usd": 0.3998,
+ "misses": [
+  {
+   "instance_id": "astropy__astropy-13033",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "astropy__astropy-13236",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "astropy__astropy-14598",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-11149",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-11734",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-11951",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-12125",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-13012",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-12273",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "django__django-13344",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-13569",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-14765",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "django__django-14792",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "django__django-15375",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-15380",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-15563",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-16139",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-16938",
+   "status": "error",
+   "with_fix": null
+  },
+  {
+   "instance_id": "matplotlib__matplotlib-20676",
+   "status": "error",
+   "with_fix": null
+  },
+  {
+   "instance_id": "django__django-9296",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "matplotlib__matplotlib-23299",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "matplotlib__matplotlib-24177",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "matplotlib__matplotlib-25960",
+   "status": "error",
+   "with_fix": null
+  },
+  {
+   "instance_id": "matplotlib__matplotlib-25287",
+   "status": "reproduced",
+   "with_fix": "error"
+  },
+  {
+   "instance_id": "pydata__xarray-3151",
+   "status": "reproduced",
+   "with_fix": "error"
+  },
+  {
+   "instance_id": "pydata__xarray-4687",
+   "status": "reproduced",
+   "with_fix": "error"
+  },
+  {
+   "instance_id": "pytest-dev__pytest-6202",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "pylint-dev__pylint-4970",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "pytest-dev__pytest-7432",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "scikit-learn__scikit-learn-15100",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "scikit-learn__scikit-learn-13496",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "scikit-learn__scikit-learn-25232",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "sphinx-doc__sphinx-7462",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "scikit-learn__scikit-learn-26323",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "sphinx-doc__sphinx-8548",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "sphinx-doc__sphinx-8621",
+   "status": "error",
+   "with_fix": null
+  },
+  {
+   "instance_id": "sphinx-doc__sphinx-9602",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "sphinx-doc__sphinx-9658",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "sympy__sympy-13372",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "sympy__sympy-15809",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "sympy__sympy-16766",
+   "status": "needs_info",
+   "with_fix": null
+  },
+  {
+   "instance_id": "sympy__sympy-15875",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "sympy__sympy-20428",
+   "status": "reproduced",
+   "with_fix": "failed"
+  },
+  {
+   "instance_id": "sympy__sympy-24213",
+   "status": "reproduced",
+   "with_fix": "failed"
+  }
+ ]
+}
